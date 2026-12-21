@@ -20,5 +20,6 @@ collections:
       - { label: "Kategori", name: "category", widget: "select", options: ["Satılık Daire", "Kiralık Daire", "Arsa / Arazi", "İş Yeri", "Otomotiv"] }
       - { label: "Fiyat", name: "price", widget: "string" }
       - { label: "Konum / Mahalle", name: "location", widget: "string" }
-      - { label: "İlan Görseli", name: "image", widget: "image" }
+      - { label: "Fotoğraflar (ilki kapak)", label_singular: "Fotoğraf", name: "images", widget: "list", field: { label: "Fotoğraf", name: "photo", widget: "image" } }
+      - { label: "Google Maps Konum Linki", name: "map", widget: "string", required: false }
       - { label: "Sahibinden/İlan Detay Linki", name: "link", widget: "string" }
