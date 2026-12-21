@@ -207,9 +207,28 @@
 
       function buttons(data) {
         const cls = 'flex-1 text-center border border-[hsl(var(--accent))] py-2.5 text-xs font-bold tracking-[.08em] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--primary))] transition-colors';
-        return [[safeUrl(data.map), 'KONUMA GİT'], [safeUrl(data.link), 'DETAYLI BİLGİ']]
+        return [[safeUrl(data.map), 'KONUMA GİT']]
           .filter(([url]) => url)
           .map(([url, text]) => `<a href="${url}" target="_blank" rel="noreferrer" class="${cls}">${text}</a>`).join('');
+      }
+
+      function openDetail(data) {
+        const box = document.createElement('dialog');
+        box.className = 'm-auto w-[min(900px,94vw)] max-h-[92vh] overflow-y-auto p-0 border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--primary-foreground))] backdrop:bg-black/80';
+        box.innerHTML = `
+          <div class="flex justify-between items-center gap-4 p-4">
+            <h3 class="text-xl font-bold">${esc(data.title)}</h3>
+            <button type="button" data-close aria-label="Kapat" class="text-3xl leading-none">×</button>
+          </div>
+          <div class="h-[55vh] relative overflow-hidden bg-black">${slider(data).replaceAll('object-cover', 'object-contain')}</div>
+          <p class="p-6 whitespace-pre-line leading-7">${esc(data.description)}</p>
+          <div class="p-6 pt-0 flex">${buttons(data)}</div>`;
+        document.body.appendChild(box);
+        box.querySelector('[data-close]').addEventListener('click', () => box.close());
+        box.addEventListener('click', e => { if (e.target === box) box.close(); });
+        box.addEventListener('close', () => box.remove());
+        box.showModal();
+        initSlider(box);
       }
 
       async function fetchListings() {
@@ -238,12 +257,15 @@
                     <h3 class="text-xl font-bold text-white">${esc(data.title)}</h3>
                     <p class="text-xs text-[hsl(var(--muted-foreground))] mt-1">${esc(data.location || 'Eskişehir')}</p>
                     <p class="text-lg font-bold text-[hsl(var(--accent))] mt-4">${esc(data.price || '')}</p>
+                    <p class="text-sm leading-6 h-12 line-clamp-2 whitespace-pre-line text-[hsl(var(--muted-foreground))] mt-3">${esc(data.description)}</p>
+                    <button type="button" data-more aria-label="Açıklamanın tamamını gör" class="text-2xl font-bold leading-none pb-2 text-[hsl(var(--accent))]">...</button>
                   </div>
                 </div>
                 <div class="p-6 pt-0 flex gap-3">${buttons(data)}</div>
               `;
               container.appendChild(card);
               initSlider(card);
+              card.querySelector('[data-more]').addEventListener('click', () => openDetail(data));
             }
           }
           if (!container.children.length) throw new Error('İlan yok');
