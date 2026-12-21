@@ -181,10 +181,12 @@
       const safeUrl = v => /^https?:\/\//i.test((v || '').trim()) ? esc(v.trim()) : '';
       const BOS = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23263245%22/%3E%3C/svg%3E';
 
+      const foto = src => src.startsWith('/images/uploads/') ? 'https://raw.githubusercontent.com/efsaneemlaksite/efsane-emlak/main' + src : src;
+
       function slider(data) {
         let list = (data.images || []).filter(Boolean);
         if (!list.length) list = [data.image || BOS];
-        const imgs = list.map(src => `<img src="${esc(src)}" alt="${esc(data.title)}" loading="lazy" class="w-full h-full object-cover shrink-0 snap-center">`).join('');
+        const imgs = list.map(src => `<img src="${esc(foto(src))}" alt="${esc(data.title)}" loading="lazy" class="w-full h-full object-cover shrink-0 snap-center">`).join('');
         const btn = 'absolute top-1/2 -translate-y-1/2 h-9 w-9 bg-black/60 text-white text-xl font-bold';
         const controls = list.length < 2 ? '' : `
           <button type="button" data-dir="-1" aria-label="Önceki fotoğraf" class="${btn} left-2">‹</button>
