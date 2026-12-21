@@ -2,6 +2,12 @@ backend:
   name: github
   repo: efsaneemlaksite/efsane-emlak # kullanıcı-adı/depo-adı
   branch: main
+  commit_messages:
+    create: "İlan eklendi: {{slug}} [skip netlify]"
+    update: "İlan güncellendi: {{slug}} [skip netlify]"
+    delete: "İlan silindi: {{slug}} [skip netlify]"
+    uploadMedia: "Fotoğraf eklendi: {{path}} [skip netlify]"
+    deleteMedia: "Fotoğraf silindi: {{path}} [skip netlify]"
 
 logo_url: "/images/logo.jpg"
 media_folder: "images/uploads"
