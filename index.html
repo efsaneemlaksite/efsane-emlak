@@ -177,6 +177,41 @@
 
     <!-- Decap CMS İlanlarını Çeken JavaScript -->
     <script>
+      const esc = v => String(v || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+      const safeUrl = v => /^https?:\/\//i.test((v || '').trim()) ? esc(v.trim()) : '';
+      const BOS = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23263245%22/%3E%3C/svg%3E';
+
+      function slider(data) {
+        let list = (data.images || []).filter(Boolean);
+        if (!list.length) list = [data.image || BOS];
+        const imgs = list.map(src => `<img src="${esc(src)}" alt="${esc(data.title)}" loading="lazy" class="w-full h-full object-cover shrink-0 snap-center">`).join('');
+        const btn = 'absolute top-1/2 -translate-y-1/2 h-9 w-9 bg-black/60 text-white text-xl font-bold';
+        const controls = list.length < 2 ? '' : `
+          <button type="button" data-dir="-1" aria-label="Önceki fotoğraf" class="${btn} left-2">‹</button>
+          <button type="button" data-dir="1" aria-label="Sonraki fotoğraf" class="${btn} right-2">›</button>
+          <span data-count class="absolute bottom-2 right-2 bg-black/60 text-white text-[11px] px-2 py-1">1 / ${list.length}</span>`;
+        return `<div data-track class="flex h-full overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none">${imgs}</div>${controls}`;
+      }
+
+      function initSlider(card) {
+        const track = card.querySelector('[data-track]');
+        const count = card.querySelector('[data-count]');
+        const total = track.children.length;
+        const current = () => Math.round(track.scrollLeft / track.clientWidth);
+        card.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => {
+          const i = (current() + Number(b.dataset.dir) + total) % total;
+          track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+        }));
+        if (count) track.addEventListener('scroll', () => count.textContent = `${current() + 1} / ${total}`);
+      }
+
+      function buttons(data) {
+        const cls = 'flex-1 text-center border border-[hsl(var(--accent))] py-2.5 text-xs font-bold tracking-[.08em] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--primary))] transition-colors';
+        return [[safeUrl(data.map), 'KONUMA GİT'], [safeUrl(data.link), 'DETAYLI BİLGİ']]
+          .filter(([url]) => url)
+          .map(([url, text]) => `<a href="${url}" target="_blank" rel="noreferrer" class="${cls}">${text}</a>`).join('');
+      }
+
       async function fetchListings() {
         const container = document.getElementById('listings-container');
         try {
@@ -196,20 +231,19 @@
               card.innerHTML = `
                 <div>
                   <div class="h-48 w-full bg-[hsl(var(--secondary))] relative overflow-hidden">
-                    <img src="${data.image || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23263245%22/%3E%3C/svg%3E'}" alt="${data.title}" class="w-full h-full object-cover">
-                    <span class="absolute top-3 left-3 bg-[hsl(var(--accent))] text-[hsl(var(--primary))] text-[10px] font-bold px-2 py-1 uppercase tracking-wider">${data.category || 'İlan'}</span>
+                    ${slider(data)}
+                    <span class="absolute top-3 left-3 bg-[hsl(var(--accent))] text-[hsl(var(--primary))] text-[10px] font-bold px-2 py-1 uppercase tracking-wider">${esc(data.category || 'İlan')}</span>
                   </div>
                   <div class="p-6">
-                    <h3 class="text-xl font-bold text-white">${data.title}</h3>
-                    <p class="text-xs text-[hsl(var(--muted-foreground))] mt-1">${data.location || 'Eskişehir'}</p>
-                    <p class="text-lg font-bold text-[hsl(var(--accent))] mt-4">${data.price || ''}</p>
+                    <h3 class="text-xl font-bold text-white">${esc(data.title)}</h3>
+                    <p class="text-xs text-[hsl(var(--muted-foreground))] mt-1">${esc(data.location || 'Eskişehir')}</p>
+                    <p class="text-lg font-bold text-[hsl(var(--accent))] mt-4">${esc(data.price || '')}</p>
                   </div>
                 </div>
-                <div class="p-6 pt-0">
-                  <a href="${data.link || '#'}" target="_blank" class="block text-center border border-[hsl(var(--accent))] py-2.5 text-xs font-bold tracking-[.08em] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--primary))] transition-colors">İLAN DETAYI</a>
-                </div>
+                <div class="p-6 pt-0 flex gap-3">${buttons(data)}</div>
               `;
               container.appendChild(card);
+              initSlider(card);
             }
           }
           if (!container.children.length) throw new Error('İlan yok');
